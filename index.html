@@ -79,7 +79,8 @@ function drawASCII(text) {
   });
   const data = offCtx.getImageData(0, 0, canvas.width, canvas.height).data;
   const chars = " .:-=+*#%@";
-  ctx.fillStyle = "#ff4da6";
+    const warna = ["#ff4da6", "#ffcc00", "#00e5ff", "#7CFF6B", "#B388FF", "#FF6B6B", "#FF9F1C"];
+  ctx.fillStyle = warna[Math.floor(Math.random() * warna.length)];
   ctx.font = "8px monospace";
   for (let y = 0; y < canvas.height; y += 8) {
     for (let x = 0; x < canvas.width; x += 6) {
