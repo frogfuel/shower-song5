@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shower - Becky G</title>
+<style>
+  body { background: black; margin: 0; overflow: hidden; font-family: monospace; }
+  #canvas { width: 100vw; height: 100vh; display: block; }
+  #playBtn {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: #ff4da6; color: white; border: none;
+    padding: 14px 35px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; z-index: 10;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<audio id="audio" src="shower.mp3"></audio>
+<button id="playBtn" onclick="mulai()">▶️ PLAY</button>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const audio = document.getElementById('audio');
+
+// ==========================================
+// PASTE LIRIK KAMU DI ANTARA TANDA ` ` INI
+// ==========================================
+const rawLirik = `
+Cause I can't get you out my mind
+Think of you when I'm goin' to bed
+When I wake up, think of you again
+You are my homie, lover, and friend
+Exactly why
+You light me up inside
+Like the Fourth of July
+Whenever you're around
+I always seem to smile
+And people ask me how
+Well, you're the reason why
+I'm dancin' in the mirror
+And singin' in the shower (shower)
+La-da-di, la-da-da, la-da-da
+Singin' in the shower (shower)
+La-da-di, la-da-da, la-da-da
+Singin' in the shower
+`;
+// ==========================================
+
+const barisLirik = rawLirik.trim().split("\n").filter(b => b.trim() !== "");
+const lirik = barisLirik.map((text, i) => {
+return { time: 0 + (i * 1.2), text: text.trim() };
+});
+
+
+let currentText = "SHOWER";
+
+function drawASCII(text) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const off = document.createElement('canvas');
+  const offCtx = off.getContext('2d');
+  off.width = canvas.width;
+  off.height = canvas.height;
+  offCtx.fillStyle = "white";
+  offCtx.font = "bold 65px Arial";
+  offCtx.textAlign = "center";
+  const words = text.split(" ");
+  let lines = [""];
+  words.forEach(w => {
+    if ((lines[lines.length-1] + " " + w).length > 16) lines.push(w);
+    else lines[lines.length-1] += " " + w;
+  });
+  lines.forEach((line, i) => {
+    offCtx.fillText(line.trim(), canvas.width/2, canvas.height/2 + (i - (lines.length-1)/2)*85);
+  });
+  const data = offCtx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const chars = " .:-=+*#%@";
+  ctx.fillStyle = "#ff4da6";
+  ctx.font = "8px monospace";
+  for (let y = 0; y < canvas.height; y += 8) {
+    for (let x = 0; x < canvas.width; x += 6) {
+      const idx = (y * canvas.width + x) * 4;
+      const b = data[idx];
+      if (b > 30) {
+        const c = chars[Math.floor(b / 256 * chars.length)];
+        ctx.fillText(c, x, y);
+      }
+    }
+  }
+}
+
+function mulai() {
+  audio.play();
+  document.getElementById('playBtn').style.display = 'none';
+}
+
+audio.addEventListener('timeupdate', () => {
+  let found = "SHOWER";
+  lirik.forEach(l => {
+    if (audio.currentTime >= l.time) found = l.text;
+  });
+  if (found !== currentText) {
+    currentText = found;
+    drawASCII(found);
+  }
+});
+
+drawASCII("SHOWER");
+</script>
+</body>
+</html>
